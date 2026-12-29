@@ -1,0 +1,764 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Controle financeiro particular — plano visual e protótipo</title>
+<style>
+:root{
+  --bg:#f5f7fa;--card:#fff;--ink:#14213d;--mut:#5b6b82;--line:#e3e8ef;
+  --pf:#2563eb;--pj:#7c3aed;--out:#dc2626;--in:#16a34a;--est:#d97706;--acc:#0f766e;--side:#0f2a43;
+  --r:14px;--sh:0 1px 2px rgba(20,33,61,.06),0 6px 20px rgba(20,33,61,.06);
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;font-family:"Segoe UI",system-ui,-apple-system,Roboto,Arial,sans-serif;background:var(--bg);color:var(--ink);line-height:1.5}
+h1,h2,h3{margin:0;line-height:1.15}
+a{color:inherit}
+.wrap{max-width:1180px;margin:0 auto;padding:0 24px}
+nav.top{position:sticky;top:0;z-index:50;background:rgba(255,255,255,.92);backdrop-filter:blur(8px);border-bottom:1px solid var(--line)}
+nav.top .wrap{display:flex;gap:6px;align-items:center;overflow-x:auto;padding:10px 24px}
+nav.top b{margin-right:12px;white-space:nowrap}
+nav.top a{font-size:13px;text-decoration:none;color:var(--mut);padding:6px 11px;border-radius:99px;white-space:nowrap}
+nav.top a:hover{background:#eef2f7;color:var(--ink)}
+.hero{background:linear-gradient(135deg,#0f2a43 0%,#0f766e 100%);color:#fff;padding:64px 0 72px}
+.hero h1{font-size:44px;max-width:760px}
+.hero p{max-width:680px;font-size:18px;opacity:.9;margin:16px 0 28px}
+.chips{display:flex;flex-wrap:wrap;gap:10px}
+.chip{background:rgba(255,255,255,.14);border:1px solid rgba(255,255,255,.25);padding:7px 14px;border-radius:99px;font-size:14px}
+.tag{display:inline-block;font-size:11px;font-weight:700;letter-spacing:.04em;text-transform:uppercase;padding:3px 9px;border-radius:99px}
+.tag.pf{background:#dbeafe;color:#1d4ed8}.tag.pj{background:#ede9fe;color:#6d28d9}
+.tag.est{background:#fef3c7;color:#92400e}.tag.ok{background:#dcfce7;color:#166534}
+.tag.off{background:#e5e7eb;color:#4b5563}.tag.out{background:#fee2e2;color:#991b1b}
+section{padding:64px 0}
+section.alt{background:#fff}
+.sec-h{margin-bottom:28px}
+.sec-h small{color:var(--acc);font-weight:700;letter-spacing:.08em;text-transform:uppercase;font-size:12px}
+.sec-h h2{font-size:30px;margin-top:6px}
+.sec-h p{color:var(--mut);max-width:720px;margin:10px 0 0}
+.grid{display:grid;gap:18px}
+.g2{grid-template-columns:repeat(2,1fr)}.g3{grid-template-columns:repeat(3,1fr)}.g4{grid-template-columns:repeat(4,1fr)}
+@media(max-width:900px){.g2,.g3,.g4{grid-template-columns:1fr}.hero h1{font-size:32px}}
+.card{background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:20px;box-shadow:var(--sh)}
+.card h3{font-size:17px;margin-bottom:8px}
+.card p,.card li{color:var(--mut);font-size:14px}
+.card ul{margin:8px 0 0;padding-left:18px}
+.big{font-size:30px;margin-bottom:6px}
+/* diagrama */
+.diagram{background:#fff;border:1px solid var(--line);border-radius:var(--r);padding:12px;box-shadow:var(--sh);overflow-x:auto}
+.diagram svg{min-width:880px;width:100%;height:auto;display:block}
+.diagram text{font-family:"Segoe UI",system-ui,sans-serif}
+/* mockup */
+.browser{border-radius:16px;overflow:hidden;border:1px solid #cdd6e2;box-shadow:0 20px 50px rgba(15,42,67,.18);background:#fff}
+.bar{background:#e9eef5;padding:9px 14px;display:flex;gap:8px;align-items:center;border-bottom:1px solid #d5dde8}
+.dot{width:11px;height:11px;border-radius:50%;background:#c3ccd9}
+.url{margin-left:12px;background:#fff;border-radius:99px;padding:3px 14px;font-size:12px;color:var(--mut);flex:1;max-width:340px}
+.app{display:grid;grid-template-columns:210px 1fr;min-height:640px}
+@media(max-width:900px){.app{grid-template-columns:1fr}.side{display:flex;overflow-x:auto}}
+.side{background:var(--side);color:#cfe0f0;padding:18px 12px}
+.side .logo{font-weight:800;color:#fff;font-size:16px;padding:4px 10px 18px}
+.side .logo span{color:#5eead4}
+.side button{display:flex;gap:10px;align-items:center;width:100%;border:0;background:none;color:inherit;text-align:left;padding:10px 12px;border-radius:10px;font-size:14px;cursor:pointer;margin-bottom:2px;font-family:inherit}
+.side button:hover{background:rgba(255,255,255,.07)}
+.side button.on{background:rgba(94,234,212,.16);color:#fff}
+.side .badge{margin-left:auto;background:#f59e0b;color:#1f2937;font-size:11px;font-weight:700;border-radius:99px;padding:1px 7px}
+.side .foot{margin-top:24px;padding:10px;font-size:11px;opacity:.7;border-top:1px solid rgba(255,255,255,.12)}
+.main{padding:22px 26px;background:#f8fafc;min-width:0}
+.top-row{display:flex;gap:12px;align-items:center;flex-wrap:wrap;margin-bottom:18px}
+.top-row h3{font-size:22px;margin-right:auto}
+.seg{display:inline-flex;background:#e8edf4;border-radius:99px;padding:3px}
+.seg button{border:0;background:none;padding:6px 14px;border-radius:99px;font-size:13px;cursor:pointer;color:var(--mut);font-family:inherit}
+.seg button.on{background:#fff;color:var(--ink);box-shadow:0 1px 3px rgba(0,0,0,.12);font-weight:600}
+.kpis{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin-bottom:16px}
+@media(max-width:900px){.kpis{grid-template-columns:repeat(2,1fr)}}
+.kpi{background:#fff;border:1px solid var(--line);border-radius:12px;padding:14px}
+.kpi small{color:var(--mut);font-size:12px}
+.kpi b{display:block;font-size:22px;margin:2px 0}
+.kpi em{font-style:normal;font-size:12px}
+.up{color:var(--in)}.down{color:var(--out)}.warn{color:var(--est)}
+.panel{background:#fff;border:1px solid var(--line);border-radius:12px;padding:16px;margin-bottom:14px}
+.panel h4{margin:0 0 10px;font-size:15px;display:flex;align-items:center;gap:8px}
+.two{display:grid;grid-template-columns:1.5fr 1fr;gap:14px}
+@media(max-width:900px){.two{grid-template-columns:1fr}}
+.list .it{display:flex;gap:10px;align-items:center;padding:9px 0;border-bottom:1px solid #eef1f5;font-size:14px}
+.list .it:last-child{border:0}
+.list .d{width:46px;text-align:center;background:#f1f5f9;border-radius:9px;padding:3px 0;font-size:11px;color:var(--mut);flex:none}
+.list .d b{display:block;font-size:17px;color:var(--ink)}
+.list .n{flex:1;min-width:0}.list .n small{display:block;color:var(--mut);font-size:12px}
+.list .v{font-weight:700;white-space:nowrap}
+.alert{display:flex;gap:10px;padding:10px 12px;border-radius:10px;font-size:13px;margin-bottom:8px}
+.alert.r{background:#fef2f2;color:#991b1b}.alert.y{background:#fffbeb;color:#92400e}.alert.g{background:#f0fdf4;color:#166534}
+/* calendario */
+.cal{display:grid;grid-template-columns:repeat(7,1fr);gap:4px}
+.cal .h{font-size:11px;color:var(--mut);text-align:center;padding:4px 0;font-weight:600}
+.cal .c{min-height:84px;background:#fff;border:1px solid var(--line);border-radius:8px;padding:4px;font-size:11px;overflow:hidden;position:relative}
+.cal .c.mut{background:#f3f5f8;opacity:.6}.cal .c.fer{background:#fff7ed}
+.cal .c.hoje{outline:2px solid var(--acc)}
+.cal .c .num{font-weight:700;font-size:12px;color:var(--mut)}
+.ev{display:block;margin-top:2px;padding:1px 5px;border-radius:5px;font-size:10.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;cursor:pointer;border-left:3px solid}
+.ev.o{background:#fee2e2;border-color:var(--out);color:#7f1d1d}
+.ev.i{background:#dcfce7;border-color:var(--in);color:#14532d}
+.ev.e{background:repeating-linear-gradient(135deg,#fef3c7,#fef3c7 5px,#fde68a 5px,#fde68a 10px);border-color:var(--est);color:#78350f}
+.ev.p{background:#ede9fe;border-color:#7c3aed;color:#4c1d95;border-style:dashed}
+.ev.pl{border-style:solid;background:#f5f3ff;border-color:#7c3aed;color:#3b0764}
+.ev.pl.economizar{background:#ccfbf1;border-color:#0f766e;color:#134e4a}
+.ev.pl.guardar{background:#dbeafe;border-color:#2563eb;color:#1e3a8a}
+.ev.pl.comprar{background:#f3e8ff;border-color:#9333ea;color:#581c87}
+.ev.pl.gastar{background:#ffedd5;border-color:#ea580c;color:#7c2d12}
+.ev.pl.revisar{background:#f1f5f9;border-color:#64748b;color:#334155}
+.ev.pl.prev{opacity:.6;border-style:dashed}
+.rngb{position:absolute;left:0;right:0;bottom:0;height:3px;background:#fdba74;opacity:.55}
+.tipo{display:inline-block;padding:1px 8px;border-radius:99px;font-size:11px;font-weight:700}
+.tipo.economizar{background:#ccfbf1;color:#134e4a}.tipo.guardar{background:#dbeafe;color:#1e3a8a}.tipo.comprar{background:#f3e8ff;color:#581c87}.tipo.gastar{background:#ffedd5;color:#7c2d12}.tipo.revisar{background:#f1f5f9;color:#334155}
+.pcard{border:1px solid var(--line);background:#fff;border-radius:12px;padding:12px;margin-bottom:10px;cursor:pointer}
+.pcard.on{border-color:var(--acc);box-shadow:0 0 0 2px rgba(15,118,110,.18)}
+.pcard h5{margin:0 0 4px;font-size:14px;display:flex;gap:8px;align-items:center}
+.pcard small{color:var(--mut);font-size:12px;display:block}
+.pnew{border:2px dashed #cbd5e1;border-radius:12px;padding:12px;font-size:13px;color:var(--mut)}
+.cap{height:12px;border-radius:99px;background:#eef1f5;overflow:hidden;margin:6px 0}.cap i{display:block;height:100%}
+.cal .c.crit{background:#fef2f2;border-color:#fca5a5}.cal .c.low{background:#fffbeb}
+.bt{display:block;font-size:10px;color:#b91c1c;font-weight:700}
+.env{display:grid;grid-template-columns:130px 1fr 150px;gap:8px;align-items:center;font-size:13px;margin:7px 0}
+.env .b{height:10px;border-radius:99px;background:#eef1f5;overflow:hidden}.env .b i{display:block;height:100%}
+.steps{display:flex;gap:6px;margin:6px 0 14px;flex-wrap:wrap}.steps span{flex:1;min-width:110px;text-align:center;font-size:12px;padding:6px;border-radius:8px;background:#eef1f5;color:var(--mut)}.steps span.on{background:#ccfbf1;color:#134e4a;font-weight:700}
+.sc{display:flex;gap:8px;align-items:flex-start;padding:8px 10px;border:1px solid var(--line);border-radius:10px;margin-bottom:6px;background:#fff;cursor:pointer;font-size:13px}.sc.on{border-color:var(--acc);background:#f0fdfa}
+.ev.f{background:#e0e7ff;border-color:#6366f1;color:#312e81}
+.legend{display:flex;gap:14px;flex-wrap:wrap;font-size:12px;color:var(--mut);margin:10px 0}
+.legend i{display:inline-block;width:11px;height:11px;border-radius:3px;margin-right:5px;vertical-align:-1px}
+.detail{background:#0f2a43;color:#e2edf8;border-radius:12px;padding:14px 16px;font-size:13px;margin-top:12px;min-height:76px}
+.detail b{color:#fff}.detail code{background:rgba(255,255,255,.12);padding:1px 6px;border-radius:5px;font-size:12px}
+table{width:100%;border-collapse:collapse;font-size:13px}
+th{text-align:left;color:var(--mut);font-weight:600;padding:8px;border-bottom:1px solid var(--line);font-size:12px}
+td{padding:9px 8px;border-bottom:1px solid #eef1f5;vertical-align:middle}
+.bar-bg{background:#eef1f5;border-radius:99px;height:8px;width:120px;overflow:hidden}
+.bar-fg{height:100%;border-radius:99px}
+.sw{position:relative;width:38px;height:22px;border-radius:99px;background:#cbd5e1;border:0;cursor:pointer;flex:none}
+.sw::after{content:"";position:absolute;top:3px;left:3px;width:16px;height:16px;border-radius:50%;background:#fff;transition:.15s}
+.sw.on{background:var(--acc)}.sw.on::after{left:19px}.sw.lock{opacity:.5;cursor:not-allowed}
+.btn{border:1px solid var(--line);background:#fff;border-radius:8px;padding:6px 12px;font-size:12px;cursor:pointer;font-family:inherit}
+.btn.ok{background:var(--acc);color:#fff;border-color:var(--acc)}.btn.no{color:var(--out)}
+.prop{display:flex;gap:12px;align-items:flex-start;padding:12px 0;border-bottom:1px solid #eef1f5}
+.prop:last-child{border:0}.prop .t{flex:1;font-size:14px}.prop .t small{display:block;color:var(--mut);font-size:12px;margin-top:2px}
+.opt{display:flex;gap:10px;align-items:flex-start;padding:9px 0;border-bottom:1px solid #eef1f5;font-size:13px}.opt:last-child{border:0}.opt input{margin-top:3px}.opt small{display:block;color:var(--mut)}.opt .imp{margin-left:auto;font-weight:700;white-space:nowrap}
+.goal{display:flex;gap:10px;flex-wrap:wrap;margin-bottom:12px}.goal button{flex:1;min-width:170px;text-align:left;border:1px solid var(--line);background:#fff;border-radius:12px;padding:12px;cursor:pointer;font-family:inherit}.goal button.on{border-color:var(--acc);box-shadow:0 0 0 2px rgba(15,118,110,.2)}.goal b{display:block;font-size:14px}.goal span{font-size:12px;color:var(--mut)}
+.res{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin:10px 0}.res div{background:#f8fafc;border:1px solid var(--line);border-radius:10px;padding:10px;font-size:12px;color:var(--mut)}.res b{display:block;font-size:19px;color:var(--ink);white-space:nowrap}
+.prop.done{opacity:.45}
+.cite{border-left:4px solid var(--acc);background:#f0fdfa;padding:10px 14px;border-radius:0 10px 10px 0;font-size:13px;margin:8px 0}
+.mono{font-family:Consolas,monospace;font-size:12px;color:var(--mut)}
+/* fases */
+.phases{display:grid;grid-template-columns:repeat(5,1fr);gap:12px}
+@media(max-width:900px){.phases{grid-template-columns:1fr}}
+.ph{background:#fff;border:1px solid var(--line);border-top:5px solid var(--acc);border-radius:12px;padding:16px;box-shadow:var(--sh)}
+.ph:nth-child(2){border-top-color:#2563eb}.ph:nth-child(3){border-top-color:#7c3aed}.ph:nth-child(4){border-top-color:#d97706}.ph:nth-child(5){border-top-color:#64748b}
+.ph .n{font-size:12px;font-weight:700;color:var(--mut)}
+.ph h3{font-size:16px;margin:4px 0 8px}.ph ul{margin:0;padding-left:16px;font-size:13px;color:var(--mut)}
+.ph .ok{margin-top:10px;font-size:12px;background:#f1f5f9;border-radius:8px;padding:7px 9px}
+.layers{display:flex;flex-direction:column;gap:8px}
+.layer{display:flex;gap:12px;align-items:center;border-radius:10px;padding:10px 14px;font-size:14px}
+.layer b{width:34px;flex:none}
+.q{display:grid;grid-template-columns:36px 1fr;gap:10px;padding:10px 0;border-bottom:1px solid var(--line);font-size:14px}
+.q b{color:var(--acc)}
+footer{padding:36px 0;color:var(--mut);font-size:13px;text-align:center}
+</style>
+</head>
+<body>
+
+<nav class="top"><div class="wrap">
+  <b>💠 Controle financeiro</b>
+  <a href="#visao">Visão</a><a href="#como">Como funciona</a><a href="#proto">Protótipo</a><a href="#motores">Motores</a><a href="#fases">Fases</a><a href="#seguranca">Segurança</a><a href="#decisoes">Decisões</a>
+</div></nav>
+
+<header class="hero"><div class="wrap">
+  <span class="tag" style="background:rgba(255,255,255,.18);color:#fff">Projeto particular · 100% local · plano v1.0-candidata · 28/12/2026</span>
+  <h1 style="margin-top:14px">Um calendário financeiro que sabe o que vence, o que você deve e o que você tem a receber.</h1>
+  <p>PF e CNPJ no mesmo painel, no seu computador, sem IA embutida. O sistema faz o básico sozinho (receber extratos, atualizar pelo Open Finance, contas pequenas); a sua IA, por MCP e em uso contínuo, analisa, prevê e planeja — e você aprova.</p>
+  <div class="chips"><span class="chip">📅 Calendário de obrigações, deveres e direitos</span><span class="chip">🔌 MCP em uso contínuo</span><span class="chip">🎯 Planos feitos pela IA com base nos seus padrões</span><span class="chip">🧮 Sistema enxuto e conferido</span><span class="chip">🔒 Offline por padrão</span></div>
+</div></header>
+
+<section id="visao" class="alt"><div class="wrap">
+  <div class="sec-h"><small>1 · Visão</small><h2>Para que serve — e para que não serve</h2></div>
+  <div class="grid g3">
+    <div class="card"><div class="big">📅</div><h3>Calendário de verdade</h3><p>Dia útil, feriados, “antecipa ou prorroga” por tributo. Salário, DAS, FGTS, INSS, parcelas, restituição, abono, precatório/RPV.</p></div>
+    <div class="card"><div class="big">👥</div><h3>PF e CNPJ, separados</h3><p>Dois “livros” com transferências marcadas. Pró-labore, lucros e reembolsos não se misturam sem alerta.</p></div>
+    <div class="card"><div class="big">🎯</div><h3>Planos sob medida</h3><p>Quitar contas, guardar dinheiro ou o que você pedir: a IA propõe com base nos seus padrões de gasto; o sistema confere a conta e você aprova.</p></div>
+  </div>
+  <div class="grid g2" style="margin-top:18px">
+    <div class="card"><h3>✅ É</h3><ul><li>Painel local em <span class="mono">127.0.0.1</span>, só para o dono</li><li>Lembrete e cálculo de obrigações, com fonte legal e vigência</li><li>Sistema enxuto no automático + IA em uso contínuo para o que é complexo</li><li>Importação de extratos (1ª carga) e depois leitura automática PF</li></ul></div>
+    <div class="card"><h3>🚫 Não é</h3><ul><li>Não tem IA própria nem chama API de IA</li><li>Não é contador: calcula e lembra; você confere e transmite</li><li>Não movimenta dinheiro, não é SaaS, não abre porta para a internet</li><li>Não tem relação com sistemas da empresa</li></ul></div>
+  </div>
+</div></section>
+
+<section id="como"><div class="wrap">
+  <div class="sec-h"><small>2 · Como funciona</small><h2>O caminho do dado, do extrato ao calendário</h2>
+  <p>A IA <b>propõe</b>; o sistema <b>guarda em rascunho</b>; você <b>aprova na tela</b>. O núcleo do sistema calcula com regras gravadas e confere toda conta da IA.</p></div>
+  <div class="diagram">
+  <svg viewBox="0 0 1000 440" role="img" aria-label="Arquitetura do sistema">
+    <defs>
+      <marker id="ar" markerWidth="9" markerHeight="9" refX="8" refY="4.5" orient="auto"><path d="M0,0 L9,4.5 L0,9 z" fill="#5b6b82"/></marker>
+      <marker id="ag" markerWidth="9" markerHeight="9" refX="8" refY="4.5" orient="auto"><path d="M0,0 L9,4.5 L0,9 z" fill="#0f766e"/></marker>
+    </defs>
+    <!-- fontes -->
+    <rect x="10" y="20" width="190" height="150" rx="14" fill="#f1f5f9" stroke="#cbd5e1"/>
+    <text x="105" y="46" text-anchor="middle" font-size="14" font-weight="700" fill="#14213d">Fontes</text>
+    <text x="105" y="72" text-anchor="middle" font-size="12" fill="#5b6b82">🏦 OFX/CSV → pasta (automático)</text>
+    <text x="105" y="94" text-anchor="middle" font-size="12" fill="#5b6b82">🧾 PDF · CNIS · FGTS → IA lê</text>
+    <text x="105" y="116" text-anchor="middle" font-size="12" fill="#5b6b82">📃 Documentos, processos</text>
+    <text x="105" y="146" text-anchor="middle" font-size="11" fill="#d97706">Open Finance PF (automático) · fase 4</text>
+    <!-- IA -->
+    <rect x="260" y="40" width="170" height="110" rx="14" fill="#fff" stroke="#14213d" stroke-width="2"/>
+    <text x="345" y="72" text-anchor="middle" font-size="14" font-weight="700" fill="#14213d">🤖 IA do dono</text>
+    <text x="345" y="95" text-anchor="middle" font-size="12" fill="#5b6b82">analisa, prevê, planeja,</text>
+    <text x="345" y="112" text-anchor="middle" font-size="12" fill="#5b6b82">propõe · uso contínuo</text>
+    <text x="345" y="134" text-anchor="middle" font-size="11" fill="#dc2626">(roda na nuvem)</text>
+    <!-- MCP de lei -->
+    <rect x="260" y="250" width="170" height="90" rx="14" fill="#f0fdfa" stroke="#0f766e" stroke-width="2"/>
+    <text x="345" y="280" text-anchor="middle" font-size="14" font-weight="700" fill="#0f766e">⚖️ MCP de Lei</text>
+    <text x="345" y="302" text-anchor="middle" font-size="12" fill="#5b6b82">LexML · Planalto</text>
+    <text x="345" y="320" text-anchor="middle" font-size="12" fill="#5b6b82">artigo + URL + hash</text>
+    <!-- MCP servidor -->
+    <rect x="500" y="20" width="200" height="190" rx="14" fill="#fff" stroke="#0f766e" stroke-width="2"/>
+    <text x="600" y="46" text-anchor="middle" font-size="14" font-weight="700" fill="#0f766e">🔌 Servidor MCP (stdio)</text>
+    <rect x="515" y="62" width="170" height="52" rx="8" fill="#dcfce7"/>
+    <text x="600" y="84" text-anchor="middle" font-size="12" font-weight="700" fill="#166534">Leitura (read-only)</text>
+    <text x="600" y="102" text-anchor="middle" font-size="11" fill="#166534">views mascaradas</text>
+    <rect x="515" y="124" width="170" height="70" rx="8" fill="#fef3c7"/>
+    <text x="600" y="146" text-anchor="middle" font-size="12" font-weight="700" fill="#92400e">Escrita → só “propostas”</text>
+    <text x="600" y="164" text-anchor="middle" font-size="11" fill="#92400e">prévia → token → confirmar</text>
+    <text x="600" y="182" text-anchor="middle" font-size="11" fill="#92400e">+ log de auditoria</text>
+    <!-- banco -->
+    <rect x="760" y="20" width="220" height="110" rx="14" fill="#14213d"/>
+    <text x="870" y="52" text-anchor="middle" font-size="14" font-weight="700" fill="#fff">🗄️ SQLite local (WAL)</text>
+    <text x="870" y="76" text-anchor="middle" font-size="12" fill="#cbd5e1">transações · eventos · regras</text>
+    <text x="870" y="94" text-anchor="middle" font-size="12" fill="#cbd5e1">BitLocker + backup restic</text>
+    <text x="870" y="114" text-anchor="middle" font-size="11" fill="#5eead4">centavos, nunca float</text>
+    <!-- motores -->
+    <rect x="500" y="260" width="480" height="120" rx="14" fill="#fff" stroke="#cbd5e1"/>
+    <text x="740" y="284" text-anchor="middle" font-size="14" font-weight="700" fill="#14213d">🧮 Núcleo local enxuto (determinístico e testado)</text>
+    <g font-size="12" font-weight="600" text-anchor="middle">
+      <rect x="515" y="300" width="84" height="60" rx="8" fill="#dbeafe"/><text x="557" y="335" fill="#1e3a8a">Datas</text>
+      <rect x="607" y="300" width="84" height="60" rx="8" fill="#dcfce7"/><text x="649" y="335" fill="#14532d">Contas</text>
+      <rect x="699" y="300" width="84" height="60" rx="8" fill="#fee2e2"/><text x="741" y="335" fill="#7f1d1d">Simulador</text>
+      <rect x="791" y="300" width="84" height="60" rx="8" fill="#ede9fe"/><text x="833" y="335" fill="#4c1d95">Guardião</text>
+      <rect x="883" y="300" width="84" height="60" rx="8" fill="#fef3c7"/><text x="925" y="335" fill="#78350f">Agregados</text>
+    </g>
+    <!-- painel -->
+    <rect x="10" y="260" width="200" height="120" rx="14" fill="#0f766e"/>
+    <text x="110" y="292" text-anchor="middle" font-size="14" font-weight="700" fill="#fff">🖥️ Painel web</text>
+    <text x="110" y="314" text-anchor="middle" font-size="12" fill="#ccfbf1">calendário · planos</text>
+    <text x="110" y="332" text-anchor="middle" font-size="12" fill="#ccfbf1">aprovar propostas</text>
+    <text x="110" y="356" text-anchor="middle" font-size="11" fill="#99f6e4">127.0.0.1 · só você</text>
+    <!-- setas -->
+    <path d="M200 95 H258" stroke="#5b6b82" stroke-width="2" fill="none" marker-end="url(#ar)"/>
+    <path d="M430 95 H498" stroke="#0f766e" stroke-width="2.5" fill="none" marker-end="url(#ag)"/>
+    <text x="464" y="86" text-anchor="middle" font-size="10" fill="#0f766e">MCP</text>
+    <path d="M700 90 H758" stroke="#5b6b82" stroke-width="2" fill="none" marker-end="url(#ar)"/>
+    <path d="M345 250 V152" stroke="#0f766e" stroke-width="2" stroke-dasharray="5 4" fill="none" marker-end="url(#ag)"/>
+    <text x="352" y="205" font-size="10" fill="#0f766e">lei citada</text>
+    <path d="M870 130 V258" stroke="#5b6b82" stroke-width="2" fill="none" marker-end="url(#ar)"/>
+    <path d="M500 366 H214" stroke="#5b6b82" stroke-width="2" fill="none" marker-end="url(#ar)"/>
+    <text x="356" y="412" text-anchor="middle" font-size="12" fill="#5b6b82">① sistema recebe extratos sozinho → ② a IA analisa e propõe planos → ③ o sistema confere a conta → ④ você aprova → ⑤ vira eventos no calendário</text>
+  </svg>
+  </div>
+  <div class="grid g2" style="margin-top:18px">
+    <div class="card"><h3>⚙️ O sistema faz sozinho (simples, sem IA)</h3><ul>
+      <li>Receber extratos OFX/CSV (pasta monitorada), deduplicar e popular</li>
+      <li>Atualizar contas pelo Open Finance (PF, fase 4)</li>
+      <li>Calendário, dia útil, vencimentos, contas pequenas (juros, parcelas, multa)</li>
+      <li>Totais por categoria, médias e saldos (views baratas)</li>
+      <li>Regras de categoria declarativas e conciliação previsto × realizado</li>
+      <li><b>Guardião:</b> confere a aritmética e as restrições de qualquer plano</li></ul></div>
+    <div class="card"><h3>🤖 A sua IA faz via MCP (uso contínuo)</h3><ul>
+      <li>Ler PDFs e extratos bagunçados; categorizar; achar padrões e anomalias</li>
+      <li>Analisar gastos e recebimentos; prever com cenários</li>
+      <li><b>Planejar:</b> quitar contas, guardar dinheiro, ou o que você pedir</li>
+      <li>Propor regras legais com citação (MCP de Lei)</li>
+      <li>Revisão mensal e reajuste de planos quando a realidade desvia</li>
+      <li>Tudo entra como <b>proposta</b>: nada vale sem a sua aprovação</li></ul></div>
+  </div>
+</div></section>
+
+<section id="proto" class="alt"><div class="wrap">
+  <div class="sec-h"><small>3 · Protótipo de aparência</small><h2>Como o painel vai parecer (clique, é interativo)</h2>
+  <p>Todos os valores e datas abaixo são <b>fictícios</b>, só para mostrar a tela. Troque entre PF/CNPJ, navegue nos meses, clique nos eventos, aprove propostas e ligue/desligue modelos.</p></div>
+
+  <div class="browser">
+    <div class="bar"><span class="dot"></span><span class="dot"></span><span class="dot"></span><span class="url">🔒 127.0.0.1:8750</span></div>
+    <div class="app">
+      <aside class="side">
+        <div class="logo">💠 Finanças<span>.local</span></div>
+        <button data-tab="painel" class="on">🏠 Painel</button>
+        <button data-tab="calendario">📅 Calendário</button>
+        <button data-tab="planos">🎯 Planos</button>
+        <button data-tab="ewhat">🧪 E se?</button>
+        <button data-tab="previsao">🔮 Previsão</button>
+        <button data-tab="propostas">📥 Propostas da IA <span class="badge" id="nprop">4</span></button>
+        <button data-tab="carga">📥 1ª carga</button>
+        <button data-tab="contador">🧾 Contador e IR</button>
+        <button data-tab="regras">⚖️ Regras e leis</button>
+        <div class="foot">🔒 Dados só neste PC<br>Último backup: hoje 02:00 ✓<br><span style="color:#fbbf24">Dados fictícios</span></div>
+      </aside>
+      <main class="main" id="mainview"></main>
+    </div>
+  </div>
+</div></section>
+
+<section id="motores"><div class="wrap">
+  <div class="sec-h"><small>4 · Divisão de trabalho</small><h2>Sistema enxuto, IA no que é complexo</h2>
+  <p>Para não construir um motor de backend gigante, as análises pesadas ficam com a sua IA. Para ela não “inventar conta”, o sistema oferece um <b>simulador determinístico</b> e confere todo plano antes de ele chegar até você.</p></div>
+  <div class="grid g2">
+    <div class="card"><h3>Como nasce um plano</h3>
+      <div class="layers">
+        <div class="layer" style="background:#dbeafe"><b>1</b><span>Você pede qualquer objetivo: “juntar para a viagem”, “gastar menos com delivery”, “comprar um notebook sem parcelar”…</span></div>
+        <div class="layer" style="background:#ede9fe"><b>2</b><span>A IA lê o <b>contexto</b> (padrões de gasto, folga mensal, dívidas, vencimentos, metas) no nível de detalhe que você permitiu</span></div>
+        <div class="layer" style="background:#dcfce7"><b>3</b><span>A IA usa <b>plano_simular</b> do sistema para testar ações e prazos (conta exata, saldo dia a dia)</span></div>
+        <div class="layer" style="background:#fef3c7"><b>4</b><span>Grava uma <b>proposta</b>: objetivo, premissas, <b>ações datadas</b> (economizar, guardar, comprar, teto de gasto, revisar…), cenários e riscos</span></div>
+        <div class="layer" style="background:#f0fdfa"><b>5</b><span>Você aprova (inteiro ou ação por ação) → cada ação ganha uma <b>data no calendário</b>, dizendo o que guardar, comprar ou gastar</span></div>
+        <div class="layer" style="background:#e5e7eb"><b>6</b><span>O sistema acompanha a aderência; a IA propõe ajuste se desviar</span></div>
+      </div></div>
+    <div class="card"><h3>Guardião do sistema (confere toda proposta)</h3>
+      <table>
+        <tr><th>Verificação</th><th>Por quê</th></tr>
+        <tr><td>Aritmética refeita pelo simulador</td><td>IA pode errar conta</td></tr>
+        <tr><td>Saldo nunca abaixo do mínimo que você definiu</td><td>plano que quebra o caixa é rejeitado</td></tr>
+        <tr><td>Premissas listadas (renda estável? 13º? restituição?)</td><td>você enxerga o que sustenta o plano</td></tr>
+        <tr><td>Dados de 2027 sem norma ficam “estimativa”</td><td>nada de certeza falsa</td></tr>
+        <tr><td>Placar de acerto das previsões da IA vs. baseline simples</td><td>se a IA piorar, você é avisado</td></tr>
+        <tr><td>Sem mover dinheiro</td><td>o plano gera lembretes e metas, nunca pagamentos</td></tr>
+      </table>
+      <p style="margin-top:12px">Modelos próprios (ETS, k-NN, SVR, random forest) viram <b>opcionais e desligados</b>: só entram se um dia o placar mostrar que vale.</p></div>
+  </div>
+</div></section>
+
+<section id="fases" class="alt"><div class="wrap">
+  <div class="sec-h"><small>5 · Fases</small><h2>Do MVP à autonomia</h2></div>
+  <div class="phases">
+    <div class="ph"><div class="n">FASE 1 · MVP</div><h3>Calendário + 1ª carga</h3><ul><li>Cadastro de obrigação/direito, recorrência</li><li>Importação automática OFX/CSV (pasta) + por MCP para PDF</li><li>Datas e contas pequenas</li><li>Backup cifrado</li><li>Simulador e guardião (base dos planos)</li><li>1ª carga guiada com “desfazer lote”</li><li>Cartão e parcelas; dias críticos do caixa; “quanto posso gastar hoje”</li></ul><div class="ok">Pronto quando: carga conciliada e 3 meses de calendário conferidos à mão</div></div>
+    <div class="ph"><div class="n">FASE 2</div><h3>IA em uso contínuo</h3><ul><li>Contexto por MCP (padrões de gasto, folga, dívidas)</li><li>Categorização e análise pela IA</li><li>Planos de qualquer objetivo</li><li>“E se?” e pacote do contador / IR</li></ul><div class="ok">Pronto quando: um plano aprovado vira eventos e a conta bate no simulador</div></div>
+    <div class="ph"><div class="n">FASE 3</div><h3>Acompanhar e prever</h3><ul><li>Aderência dos planos</li><li>Previsão da IA com placar vs. baseline</li><li>Precatório em cenários</li></ul><div class="ok">Pronto quando: o placar mede o acerto da IA</div></div>
+    <div class="ph"><div class="n">FASE 4</div><h3>Atualização automática</h3><ul><li>Open Finance PF (Meu Pluggy, leitura)</li><li>Conciliação automática</li><li>CNPJ segue por OFX/CSV</li></ul><div class="ok">Pronto quando: conciliação sem intervenção no fluxo comum</div></div>
+    <div class="ph"><div class="n">FASE 5</div><h3>Regras autônomas</h3><ul><li>Alertas sem pedir à IA</li><li>Modelos próprios só se o placar justificar</li><li>Reforma tributária 2027 (CBS/IBS)</li><li>Monitor de mudança de lei</li></ul><div class="ok">Pronto quando: alerta de mudança de regra funciona em teste</div></div>
+  </div>
+  <p style="margin-top:14px;color:var(--mut);font-size:13px">Nenhum código antes da sua aprovação. Stack proposta: FastAPI + SQLite + React/Vite, sem Docker.</p>
+</div></section>
+
+<section id="seguranca"><div class="wrap">
+  <div class="sec-h"><small>6 · Segurança e privacidade</small><h2>Seus dados ficam aqui</h2></div>
+  <div class="grid g4">
+    <div class="card"><div class="big">🔒</div><h3>Disco + backup</h3><p>BitLocker e backup restic cifrado 3-2-1, com teste mensal de restauração. Chaves fora do PC.</p></div>
+    <div class="card"><div class="big">🚪</div><h3>Sem portas abertas</h3><p>Servidor só em 127.0.0.1. MCP por stdio, sem rede. Sem telemetria.</p></div>
+    <div class="card"><div class="big">🛡️</div><h3>IA com coleira</h3><p>Lê só views mascaradas; escreve só em “propostas”. Texto de extrato é dado, nunca instrução.</p></div>
+    <div class="card"><div class="big">📜</div><h3>Auditoria</h3><p>Log só com nome da tool, duração e contagem — nunca valores, descrições ou contas.</p></div>
+  </div>
+  <div class="alert y" style="margin-top:18px"><span>⚠️</span><span><b>Ressalva honesta:</b> o servidor não sai do PC, mas o que ele devolve à IA vai para o provedor da IA (nuvem). Por isso as tools devolvem o mínimo, a menos que você decida diferente (pergunta P1).</span></div>
+</div></section>
+
+<section id="decisoes" class="alt"><div class="wrap">
+  <div class="sec-h"><small>7 · O que preciso de você</small><h2>Decisões que destravam a Fase 1</h2><p>Lista completa (P1–P22) em <span class="mono">PLANO.md</span>, seção 8.</p></div>
+  <div class="grid g2">
+    <div class="card">
+      <div class="q"><b>1</b><span><b style="color:inherit">O CNPJ é MEI, Simples ou Presumido?</b> Tem empregados ou pró-labore? <em style="color:var(--mut)">(muda todas as obrigações)</em></span></div>
+      <div class="q"><b>2</b><span><b style="color:inherit">Quanto a IA pode ver?</b> Para planejar ela precisa dos seus padrões: nível 0 (totais por categoria), 1 (+ estabelecimentos mascarados) ou 2 (linhas completas). Sugestão: nível 1.</span></div>
+      <div class="q"><b>3</b><span><b style="color:inherit">Quais bancos e quantas contas</b> (PF e PJ)? Quantos meses importar?</span></div>
+      <div class="q"><b>4</b><span><b style="color:inherit">UF e município</b> (feriados locais, IPVA/IPTU, limite de RPV).</span></div>
+    </div>
+    <div class="card">
+      <div class="q"><b>5</b><span><b style="color:inherit">Aceita o Meu Pluggy (terceiro) vendo os extratos PF</b> na fase autônoma?</span></div>
+      <div class="q"><b>6</b><span><b style="color:inherit">Ações judiciais:</b> ente devedor, data de expedição, valor, preferências.</span></div>
+      <div class="q"><b>7</b><span><b style="color:inherit">Windows Pro com TPM?</b> Onde guardar a chave de recuperação e o destino do backup?</span></div>
+      <div class="q"><b>8</b><span><b style="color:inherit">Estimativas de 2027</b> (ainda sem norma): mostrar com selo “estimativa”?</span></div>
+    </div>
+  </div>
+  <div class="alert r" style="margin-top:18px"><span>⏰</span><span><b>Prazo próximo:</b> o saque do abono PIS/Pasep 2026 termina em <b>30/12/2026</b>. Vale conferir se há direito a sacar.</span></div>
+</div></section>
+
+<footer><div class="wrap">Plano visual gerado em 28/12/2026 · baseado em PLANO.md e ROADMAP.md · valores do protótipo são fictícios · nada aqui é aconselhamento contábil ou jurídico.</div></footer>
+
+<script>
+(function(){
+  const $=s=>document.querySelector(s);
+  const fmt=v=>v.toLocaleString('pt-BR',{style:'currency',currency:'BRL'});
+  const MES=['Janeiro','Fevereiro','Março','Abril'];
+  const h0=(location.hash||'').slice(1);const state={tab:['painel','calendario','planos','ewhat','previsao','propostas','carga','contador','regras'].includes(h0)?h0:'painel',ent:'tudo',m:0,cen:'base',sel:null,
+    props:[
+      {id:1,t:'Importar extrato — Banco A (conta corrente, 12 meses)',s:'412 linhas · 398 novas · 14 duplicadas · saldo inicial + movimentos = saldo final ✓',st:'p'},
+      {id:2,t:'Cadastrar evento: restituição do IR (estimativa 2º lote)',s:'Origem: recibo da declaração anexado · data estimada com intervalo',st:'p'},
+      {id:3,t:'Categorizar 23 transações “Posto X” como Combustível',s:'Regra proposta: descrição contém “POSTO X” → Combustível',st:'p'},
+      {id:4,t:'🎯 Plano: Reduzir gastos variáveis (6 ações datadas)',s:'Gerado pela IA a partir dos seus padrões · conferido pelo guardião · as ações aparecem tracejadas no Calendário até você aprovar',st:'p'}],
+    flags:{base:true,ets:true,comb:true,rf:false,svr:false,knn:false},selPlan:1,selP:null,selDay:null,sc:'D',pacote:false,
+    carga:[{n:'Banco A — conta corrente (PF)',tp:'OFX',per:'jan–dez/2026',lin:412,dup:14,diff:0,st:'conferida'},{n:'Banco A — cartão de crédito (PF)',tp:'CSV',per:'jan–dez/2026',lin:640,dup:0,diff:12.4,st:'divergente'},{n:'Banco B — conta (PF)',tp:'PDF (IA lê)',per:'jul–dez/2026',lin:305,dup:2,diff:0,st:'em revisão'},{n:'Banco C — conta (CNPJ)',tp:'OFX',per:'jan–dez/2026',lin:268,dup:0,diff:0,st:'pendente'}]};
+  /* eventos fictícios: [mes(0=jan),dia,tipo,ent,nome,valor,regra,fonte] */
+  const E=[];
+  function add(m,d,t,ent,n,v,r,f){E.push({m,d,t,ent,n,v,r,f})}
+  const sal=[7,5,5,6],das=[20,22,22,20],fgts=[20,19,19,20],inss=[15,15,15,15],leao=[29,26,31,30],parc=[11,10,10,12];
+  for(let m=0;m<4;m++){
+    add(m,sal[m],'i','pf','Salário',8500,'5º dia útil (sábado conta)','CLT art. 459 §1º [a confirmar texto literal]');
+    add(m,inss[m],'o','pf','INSS contrib. individual',166.98,'Dia 15; sem expediente → próximo dia útil','Lei 8.212 art. 30 §2');
+    add(m,leao[m],'o','pf','Carnê-leão',412.30,'Último dia útil do mês seguinte','Lei 7.713/88 · regra da RFB');
+    add(m,parc[m],'o','pf','Parcela financiamento',1890,'Dia 10; se não útil → próximo dia útil','Contrato (documento anexado)');
+    add(m,das[m],'o','pj','DAS (Simples/MEI)',87.15+(m%2?0:0),'Dia 20; sem expediente → próximo dia útil','Manual PGMEI · CGSN 140/2018');
+    add(m,fgts[m],'o','pj','FGTS Digital',212.40,'Dia 20; sem expediente → dia útil anterior','Lei 8.036 art. 15');
+    add(m,[18,12,18,16][m],'i','pj','Fatura cliente (previsão)',6200+m*350,'Média móvel + faixa (ETS)','Modelo ETS v1 · MASE 0,82');
+  }
+  for(let m=0;m<4;m++){
+    add(m,5,'o','pf','Fatura do cartão (vence)',[2480,2310,2760,2150][m],'Fatura fechada dia 28 + parcelas já assumidas; vence dia 5','Contrato do cartão');
+    add(m,28,'f','pf','Fecha a fatura',null,'Compras depois do dia 28 entram na fatura seguinte','Contrato do cartão');
+  }
+  add(0,12,'o','pf','IPVA (cota única)',3100,'Vencimento definido pela UF (exemplo fictício)','Calendário da UF [a confirmar]');
+  add(1,15,'o','pf','IPTU (parcela)',1400,'Parcela mensal do município (exemplo fictício)','Lei municipal [a confirmar]');
+  add(1,15,'i','pf','Abono PIS/Pasep (início)',null,'Calendário oficial do abono','MTE · estimativa');
+  add(3,1,'e','pf','Precatório/RPV — janela provável',null,'Corte 1º/fev (EC 136/2025); União paga em abril','EC 136/2025 · cronograma CJF 2027 ainda não publicado');
+  const FER={'0-1':'Confraternização Universal','1-8':'Carnaval (bancário)','1-9':'Carnaval (bancário)','2-26':'Sexta-feira Santa','3-21':'Tiradentes'};
+  const TIPOS={economizar:['💡','Economizar'],guardar:['🐷','Guardar'],comprar:['🛒','Comprar'],gastar:['🧾','Gastar até (teto)'],revisar:['🔍','Revisar']};
+  const A=(t,m,d,n,v,why,x)=>Object.assign({t,m,d,n,v,why,on:true},x||{});
+  const mesesAll=[0,1,2,3];
+  state.plans=[
+    {id:1,nome:'Reserva de emergência',obj:'Ter 6 meses de custo fixo guardados (meta R$ 20.000)',ent:'pf',vis:true,st:'aprovado',
+     acoes:[[0,8],[1,11],[2,8],[3,8]].map(x=>A('guardar',x[0],x[1],'Guardar R$ 500 na reserva',500,'Logo após o salário, antes de gastar. Sua folga média é R$ 1.150/mês.'))},
+    {id:2,nome:'Trocar o notebook em abril',obj:'Comprar à vista, sem parcelar (meta R$ 4.000)',ent:'pf',vis:true,st:'aprovado',
+     acoes:[[0,9],[1,10],[2,9],[3,9]].map(x=>A('guardar',x[0],x[1],'Separar R$ 1.000 para o notebook',1000,'4 depósitos de R$ 1.000 fecham a meta antes da compra.')).concat([
+       A('revisar',2,22,'Pesquisar preços e escolher o modelo',null,'Deixa 3 semanas para achar promoção antes da data da compra.'),
+       A('comprar',3,14,'Comprar o notebook (teto R$ 4.000)',4000,'Saldo da reserva do notebook cobre o valor sem usar crédito.')])},
+    {id:3,nome:'Reduzir gastos variáveis',obj:'Gastar menos em delivery e assinaturas sem perder qualidade de vida',ent:'pf',vis:true,st:'proposta',
+     acoes:mesesAll.map(m=>A('gastar',m,1,'Delivery: teto de R$ 450 no mês',450,'Seu padrão é R$ 780/mês (média de 6 meses, pico em dezembro).',{fim:[m,ndiasF(m)],ec:330})).concat([
+       A('economizar',0,22,'Cancelar “Streaming B”',39.9,'Sem uso há 90 dias, segundo as transações.',{ec:39.9}),
+       A('revisar',0,28,'Revisar janeiro com a IA (o teto funcionou?)',null,'Revisão mensal: a IA compara planejado × realizado e propõe ajuste.')])},
+    {id:4,nome:'Reserva de impostos (CNPJ)',obj:'Chegar ao dia 20 com DAS e FGTS já separados',ent:'pj',vis:true,st:'aprovado',
+     acoes:mesesAll.map(m=>A('guardar',m,18,'Separar R$ 450 para DAS e FGTS',450,'Dois dias antes do vencimento, para não depender do caixa do dia.'))}
+  ];
+  function ndiasF(m){return [31,28,31,30][m]}
+  const first=[5,1,1,4]; // dia da semana do dia 1 (0=dom) jan/27=sex(5), fev=seg(1), mar=seg(1), abr=qui(4)
+  const ndias=[31,28,31,30];
+
+  function bal(opts){opts=opts||{};
+    const B0={pf:3200,pj:400},V={pf:45,pj:25},res={pf:[],pj:[]};
+    const t3=state.plans.find(p=>p.id===3);const save=(t3&&t3.vis&&!opts.semTeto)?330:0;
+    ['pf','pj'].forEach(en=>{let b=B0[en];for(let m=0;m<4;m++){res[en][m]=[];for(let d=1;d<=ndiasF(m);d++){
+      let f=0;
+      E.forEach(e=>{if(e.ent!==en||e.v==null||e.m!==m||(e.t!=='i'&&e.t!=='o'))return;
+        if(opts.semFatura&&opts.semFatura.includes(m)&&e.n.indexOf('Fatura cliente')===0)return;
+        const dd=(opts.cartaoDia&&e.n.indexOf('Fatura do cartão')===0)?opts.cartaoDia:e.d;
+        if(dd===d)f+=e.t==='i'?e.v:-e.v});
+      state.plans.forEach(pl=>{if(!pl.vis||pl.ent!==en)return;pl.acoes.forEach(a=>{if(a.on&&a.t==='guardar'&&a.m===m&&a.d===d)f-=a.v})});
+      (opts.extra||[]).forEach(x=>{if(x.ent===en&&x.m===m&&x.d===d)f+=x.v});
+      b+=f-V[en]+(en==='pf'?save/ndiasF(m):0);res[en][m].push(b)}}});
+    return res}
+  function worst(r,m,d,ent){const a=r.pf[m][d-1],c=r.pj[m][d-1];if(ent==='pf')return{v:a,e:'pf'};if(ent==='pj')return{v:c,e:'pj'};return a<=c?{v:a,e:'pf'}:{v:c,e:'pj'}}
+  function flat(r,ent){const o=[];for(let m=0;m<4;m++)for(let d=1;d<=ndiasF(m);d++)o.push(worst(r,m,d,ent).v);return o}
+  function runs(r,ent,fromM,fromD,days){const out=[];let cur=null,n=0;
+    for(let m=fromM;m<4&&n<days;m++)for(let d=(m===fromM?fromD:1);d<=ndiasF(m)&&n<days;d++,n++){const w=worst(r,m,d,ent);
+      if(w.v<0){if(!cur)cur={m,d,e:w.e,min:w.v};cur.min=Math.min(cur.min,w.v);cur.m2=m;cur.d2=d}
+      else if(cur){cur.fim=[m,d];out.push(cur);cur=null}}
+    if(cur)out.push(cur);return out}
+  const dm=(m,d)=>String(d).padStart(2,'0')+'/'+String(m+1).padStart(2,'0');
+  function critAlerts(){const r=bal();const rs=runs(r,state.ent,0,3,30);
+    if(!rs.length)return '<div class="alert g"><span>✓</span><span>Nenhum dia no vermelho nos próximos 30 dias (caixa previsto).</span></div>';
+    return rs.slice(0,3).map(x=>`<div class="alert r"><span>🔻</span><span><b>${x.m===x.m2&&x.d===x.d2?dm(x.m,x.d):dm(x.m,x.d)+' a '+dm(x.m2,x.d2)}</b> (${x.e==='pf'?'PF':'CNPJ'}): saldo previsto até <b>${fmt(Math.round(x.min))}</b>${x.fim?'; volta ao positivo em '+dm(x.fim[0],x.fim[1]):''}. Veja sugestões na aba “E se?”.</span></div>`).join('')}
+  function envelopes(){
+    if(state.ent==='pj')return '';
+    const r=bal();const w=[];for(let d=3;d<=6;d++)w.push(worst(r,0,d,'pf').v);
+    const livre=Math.max(0,Math.floor(Math.min(...w)));
+    const env=[['🛒 Mercado',1600,940,'#2563eb'],['🍔 Delivery (plano)',450,120,'#ea580c'],['🚗 Transporte',500,210,'#0f766e'],['🎭 Lazer',400,60,'#7c3aed']];
+    return `<div class="panel"><h4>💸 Quanto posso gastar hoje <span class="tag est">03/01/2027</span></h4>
+      <div class="res" style="grid-template-columns:1fr 2fr"><div>Livre hoje (depois de vencimentos e reservas até o salário)<b class="${livre>0?'up':'down'}">${fmt(livre)}</b></div><div style="font-size:13px;color:var(--ink)">${livre>0?'Dá para gastar este valor sem deixar o caixa negativo antes de 07/01.':'<b>Segure os gastos variáveis:</b> a fatura do cartão vence dia 05, antes do salário (dia 07). Gastar hoje deixaria o caixa no vermelho.'}<br><span style="color:var(--mut);font-size:12px">Cálculo do sistema: menor saldo previsto entre hoje e a próxima entrada.</span></div></div>
+      ${env.map(e=>`<div class="env"><span>${e[0]}</span><div class="b"><i style="width:${Math.min(e[2]/e[1]*100,100)}%;background:${e[3]}"></i></div><span style="text-align:right"><b>${fmt(e[1]-e[2]).replace(',00','')}</b> <small style="color:var(--mut)">de ${fmt(e[1]).replace(',00','')}</small></span></div>`).join('')}
+      <p style="font-size:12px;color:var(--mut);margin:6px 0 0">Os envelopes vêm dos seus planos (ex.: teto de delivery) e do seu padrão de gastos.</p></div>`}
+  function cartao(){
+    if(state.ent==='pj')return '';
+    const par=[['Geladeira','4/10',389,'out/27'],['Celular','7/12',215,'jun/27'],['Curso','2/6',450,'mai/27']];
+    const tot=par.reduce((p,c)=>p+c[2],0);
+    return `<div class="panel"><h4>💳 Cartão e parcelas já assumidas</h4>
+      <div class="res"><div>Fatura aberta<b>${fmt(2480)}</b>vence 05/01 · fecha 28/01</div><div>Parcelas por mês<b>${fmt(tot)}</b>comprometidas até mai/27</div><div>Próximas 4 faturas<b>${fmt(2480+2310+2760+2150)}</b>incluem as parcelas</div></div>
+      <table><tr><th>Compra</th><th>Parcela</th><th>Valor</th><th>Termina</th></tr>${par.map(x=>`<tr><td>${x[0]}</td><td>${x[1]}</td><td>${fmt(x[2])}</td><td>${x[3]}</td></tr>`).join('')}</table>
+      <p style="font-size:12px;color:var(--mut);margin:8px 0 0">Parcelas futuras entram no calendário e no guardião: nenhum plano é sugerido ignorando o que já está assumido.</p></div>`}
+
+  function planItems(m,d){
+    let out='',rng=false;
+    state.plans.filter(pl=>pl.vis&&(state.ent==='tudo'||pl.ent===state.ent)).forEach(pl=>{
+      pl.acoes.forEach((a,i)=>{
+        if(!a.on)return;
+        const inRange=a.fim&&a.m===m&&d>=a.d&&d<=a.fim[1];
+        if(inRange)rng=true;
+        if(a.m===m&&a.d===d){
+          const lab=TIPOS[a.t][0]+' '+(a.t==='gastar'?'Teto '+fmt(a.v).replace(',00',''):a.n.replace(/\s*\(teto.*\)/,''));
+          out+=`<span class="ev pl ${a.t} ${pl.st==='proposta'?'prev':''}" data-pe="${pl.id}:${i}" title="${pl.nome}">${lab}</span>`}
+      })});
+    return {html:out,rng}}
+  function evsOf(m){return E.filter(e=>e.m===m&&(state.ent==='tudo'||e.ent===state.ent))}
+
+  function head(title){
+    return `<div class="top-row"><h3>${title}</h3>
+    <div class="seg" id="entseg"><button data-e="pf" class="${state.ent==='pf'?'on':''}">PF</button><button data-e="pj" class="${state.ent==='pj'?'on':''}">CNPJ</button><button data-e="tudo" class="${state.ent==='tudo'?'on':''}">Tudo</button></div></div>`}
+
+  function chart(){
+    // saldo projetado: 12 pontos passado (real) + 16 semanas futuro (faixa)
+    const W=640,H=230,pad=34; const past=[],fut=[];
+    let v=18000; for(let i=0;i<14;i++){v+=[300,-150,500,-400,250,600,-200,350,-100,450,-300,550,100,-50][i]*3;past.push(v)}
+    const base=past[past.length-1]; const n=18; const cen=state.cen;
+    const jump=cen==='otim'?42000:cen==='base'?42000:0; const jumpAt=cen==='otim'?9:cen==='base'?13:99;
+    let b=base; for(let i=0;i<n;i++){b+=380+(i%4===0?-900:0)+(i===jumpAt?jump:0);fut.push(b)}
+    const all=past.concat(fut);const lo=Math.min(...all)-4000,hi=Math.max(...all)+8000;
+    const X=i=>pad+i*(W-2*pad)/(past.length+n-1), Y=y=>H-pad-(y-lo)*(H-2*pad)/(hi-lo);
+    const pp=past.map((y,i)=>`${X(i)},${Y(y)}`).join(' ');
+    const off=past.length;
+    const fp=fut.map((y,i)=>`${X(off+i)},${Y(y)}`).join(' ');
+    const up=fut.map((y,i)=>`${X(off+i)},${Y(y+1500+i*480)}`).join(' ');
+    const dn=fut.map((y,i)=>`${X(off+i)},${Y(y-1500-i*480)}`).reverse().join(' ');
+    const jx=jumpAt<n?X(off+jumpAt):null;
+    return `<svg viewBox="0 0 ${W} ${H}" style="width:100%;height:auto">
+      <line x1="${pad}" x2="${W-pad}" y1="${H-pad}" y2="${H-pad}" stroke="#cbd5e1"/>
+      <line x1="${X(off-1)}" x2="${X(off-1)}" y1="10" y2="${H-pad}" stroke="#94a3b8" stroke-dasharray="4 4"/>
+      <text x="${X(off-1)+6}" y="22" font-size="10" fill="#64748b">hoje</text>
+      <polygon points="${up} ${dn}" fill="#99f6e4" opacity=".55"/>
+      <polyline points="${pp}" fill="none" stroke="#14213d" stroke-width="2.5"/>
+      <polyline points="${X(off-1)},${Y(base)} ${fp}" fill="none" stroke="#0f766e" stroke-width="2.5" stroke-dasharray="6 4"/>
+      ${jx!==null?`<line x1="${jx}" x2="${jx}" y1="14" y2="${H-pad}" stroke="#d97706" stroke-dasharray="3 3"/><text x="${jx-4}" y="12" font-size="10" fill="#b45309" text-anchor="end">precatório (${cen==='otim'?'otimista':'base'})</text>`:''}
+      <text x="${pad}" y="${H-10}" font-size="10" fill="#64748b">últimos 14 períodos</text>
+      <text x="${W-pad}" y="${H-10}" font-size="10" fill="#64748b" text-anchor="end">próximas 18 semanas</text>
+      <text x="${pad}" y="${Y(hi-2000)}" font-size="10" fill="#64748b">${fmt(hi-8000).replace(',00','')}</text>
+    </svg>`}
+
+  function painel(){
+    const ev=evsOf(0).filter(e=>e.d>=4).sort((a,b)=>a.d-b.d).slice(0,6);
+    const dow=['dom','seg','ter','qua','qui','sex','sáb'];
+    const li=ev.map(e=>`<div class="it"><div class="d"><b>${e.d}</b>${dow[(first[0]+e.d-1)%7]}</div><div class="n">${e.n}<small><span class="tag ${e.ent}">${e.ent==='pf'?'PF':'CNPJ'}</span> ${e.r}</small></div><div class="v ${e.t==='i'?'up':'down'}">${e.t==='i'?'+':'−'} ${fmt(e.v)}</div></div>`).join('');
+    return head('Painel · próximos 30 dias')+`
+    <div class="kpis">
+      <div class="kpi"><small>Saldo hoje (contas)</small><b>${fmt(state.ent==='pj'?9400:state.ent==='pf'?31870:41270)}</b><em class="up">▲ 3,1% no mês</em></div>
+      <div class="kpi"><small>A pagar em 30 dias</small><b class="down">${fmt(state.ent==='pj'?299.55:state.ent==='pf'?2469.28:2768.83)}</b><em>5 vencimentos</em></div>
+      <div class="kpi"><small>A receber em 30 dias</small><b class="up">${fmt(state.ent==='pj'?6200:state.ent==='pf'?8500:14700)}</b><em>2 entradas</em></div>
+      <div class="kpi"><small>Saldo previsto (90 d)</small><b>${fmt(state.ent==='pj'?15800:state.ent==='pf'?36400:52200)}</b><em class="warn">faixa ± R$ 6.200</em></div>
+    </div>
+    <div class="two">
+      <div>
+        <div class="panel"><h4>📈 Saldo projetado <span class="tag est">estimativa</span></h4>${chart()}
+          <div class="legend"><span><i style="background:#14213d"></i>realizado</span><span><i style="background:#0f766e"></i>previsão base</span><span><i style="background:#99f6e4"></i>faixa de incerteza</span><span><i style="background:#d97706"></i>recebível judicial</span></div>
+          <div class="seg" id="censeg"><button data-c="otim" class="${state.cen==='otim'?'on':''}">Otimista</button><button data-c="base" class="${state.cen==='base'?'on':''}">Base</button><button data-c="pess" class="${state.cen==='pess'?'on':''}">Pessimista (sem precatório)</button></div>
+        </div>
+      ${envelopes()}${cartao()}</div>
+      <div>
+        <div class="panel"><h4>🔔 Alertas</h4>
+          ${critAlerts()}
+          <div class="alert r"><span>⏰</span><span><b>20/01</b> vence DAS-MEI e FGTS. Pagamento do DAS prorroga se não houver expediente.</span></div>
+          <div class="alert y"><span>📜</span><span>3 propostas da IA aguardam sua aprovação.</span></div>
+          <div class="alert y"><span>⚠️</span><span>Teto do INSS 2027 ainda não publicado — usando valor de 2026 (<b>estimativa</b>).</span></div>
+          <div class="alert g"><span>✓</span><span>Backup de hoje concluído e restauração testada em 12/12.</span></div>
+        </div>
+        <div class="panel list"><h4>📌 Próximos vencimentos e recebimentos</h4>${li}</div>
+      </div>
+    </div>`}
+
+  function calendario(){
+    const m=state.m; const evs=evsOf(m); let cells=''; const BAL=bal();
+    ['dom','seg','ter','qua','qui','sex','sáb'].forEach(d=>cells+=`<div class="h">${d}</div>`);
+    for(let i=0;i<first[m];i++)cells+='<div class="c mut"></div>';
+    for(let d=1;d<=ndias[m];d++){
+      const dw=(first[m]+d-1)%7; const key=m+'-'+d; const fer=FER[key]; const wv=worst(BAL,m,d,state.ent); const cls=wv.v<0?'crit':wv.v<300?'low':'';
+      const pi=planItems(m,d);const items=evs.filter(e=>e.d===d).map(e=>`<span class="ev ${e.t}" data-ev="${E.indexOf(e)}">${e.n}</span>`).join('')+pi.html;
+      const est=(m===3&&d>=1&&d<=15&&state.ent!=='pj')?`<span class="ev e" data-ev="${E.findIndex(x=>x.t==='e')}">Precatório (janela)</span>`:'';
+      cells+=`<div class="c ${fer?'fer':''} ${cls}" data-day="${m}:${d}">${pi.rng?'<span class="rngb"></span>':''}<span class="num">${d}</span>${wv.v<0?`<span class="bt">${wv.e==='pj'&&state.ent==='tudo'?'CNPJ ':''}${fmt(Math.round(wv.v)).replace(',00','')}</span>`:''}${fer?`<span class="ev f">${fer}</span>`:''}${d===1&&m===3&&state.ent!=='pj'?est:''}${(m===3&&d>1&&d<=15&&state.ent!=='pj')?'<span class="ev e" style="opacity:.55">↳ janela</span>':''}${items}</div>`;
+    }
+    const e=state.sel!=null?E[state.sel]:null;
+    let pdet='';
+    if(state.selP){const [pid,ix]=state.selP.split(':');const pl=state.plans.find(x=>x.id==pid);const a=pl&&pl.acoes[+ix];
+      if(a){pdet=`${TIPOS[a.t][0]} <b>${a.n}</b> · ${a.v!=null?fmt(a.v):'sem valor'} <span class="tipo ${a.t}">${TIPOS[a.t][1]}</span> <span class="tag ${pl.ent}">${pl.ent==='pf'?'PF':'CNPJ'}</span><br>Plano: <b>${pl.nome}</b> — ${pl.obj}<br>Por quê: ${a.why}<br><span style="opacity:.75">Status: ${pl.st==='proposta'?'proposta (ainda não aprovada)':'planejado'} · o sistema compara com o extrato depois e marca <i>cumprido</i> ou <i>desviado</i>. Ele não move dinheiro.</span>`}}
+    let ddet='';
+    if(state.selDay){const [dm0,dd0]=state.selDay.split(':').map(Number);const w=worst(BAL,dm0,dd0,state.ent);
+      const mv=E.filter(x=>x.m===dm0&&x.d===dd0&&x.v!=null&&(state.ent==='tudo'||x.ent===state.ent)).map(x=>`${x.n} ${x.t==='i'?'+':'−'}${fmt(x.v)}`).join(' · ')||'sem vencimentos ou recebimentos';
+      ddet=`📆 <b>${dm(dm0,dd0)}</b> · saldo previsto no fim do dia: <b>${fmt(Math.round(w.v))}</b> (${w.e==='pf'?'PF':'CNPJ'}) <span class="tag ${w.v<0?'out':w.v<300?'est':'ok'}">${w.v<0?'no vermelho':w.v<300?'apertado':'ok'}</span><br>Movimentos: ${mv}<br>${w.v<0?'<b>Sugestões (propostas da IA para você aprovar):</b> mover o vencimento do cartão para o dia 10 · antecipar a fatura do cliente · adiar uma reserva do plano para depois do salário. Teste na aba “E se?”.':'Sem risco de caixa neste dia.'}`}
+    const det=ddet?ddet:pdet?pdet:e?`<b>${e.n}</b> · ${e.v!=null?fmt(e.v):'valor a definir'} · <span class="tag ${e.ent}">${e.ent==='pf'?'PF':'CNPJ'}</span><br>Regra: ${e.r}<br>Fonte: <code>${e.f}</code> ${e.t==='e'?'<br><b>Estimativa:</b> não é data oficial. Cenários: otimista 1ª quinzena de abril · base até 31/12 do exercício · pessimista com atraso.':''}<br><span style="opacity:.7">Status: prevista · ao quitar, o sistema guarda o lançamento do extrato que casou (±2 dias)</span>`:'Clique em um evento (regra, fonte legal, status) ou em um dia (saldo previsto e sugestões).';
+    return head('Calendário · '+MES[m]+' 2027')+`
+    <div class="top-row" style="margin-top:-6px"><div class="seg" id="mseg">${MES.map((x,i)=>`<button data-m="${i}" class="${m===i?'on':''}">${x}</button>`).join('')}</div></div>
+    <div class="legend"><span><i style="background:#fee2e2;border-left:3px solid #dc2626"></i>a pagar</span><span><i style="background:#dcfce7;border-left:3px solid #16a34a"></i>a receber</span><span><i style="background:#fde68a"></i>estimativa (data incerta)</span><span><i style="background:#ccfbf1;border-left:3px solid #0f766e"></i>💡 economizar</span><span><i style="background:#dbeafe;border-left:3px solid #2563eb"></i>🐷 guardar</span><span><i style="background:#f3e8ff;border-left:3px solid #9333ea"></i>🛒 comprar</span><span><i style="background:#ffedd5;border-left:3px solid #ea580c"></i>🧾 teto de gasto</span><span><i style="background:#f1f5f9;border-left:3px solid #64748b"></i>🔍 revisar</span><span><i style="background:#fef2f2;border:1px solid #fca5a5"></i>dia no vermelho</span><span><i style="background:#fffbeb;border:1px solid #fde68a"></i>caixa apertado</span><span>(tracejado = plano ainda não aprovado)</span><span><i style="background:#e0e7ff"></i>feriado</span></div>
+    <div class="cal">${cells}</div><div class="detail" id="det">${det}</div>`}
+
+
+  function planos(){
+    const pl=state.plans.find(x=>x.id===state.selPlan);
+    const vis=state.plans.filter(x=>state.ent==='tudo'||x.ent===state.ent);
+    const cards=vis.map(x=>`<div class="pcard ${x.id===state.selPlan?'on':''}" data-sp="${x.id}">
+      <h5>${x.nome} <span class="tag ${x.ent}">${x.ent==='pf'?'PF':'CNPJ'}</span><span class="tag ${x.st==='proposta'?'est':'ok'}" style="margin-left:auto">${x.st==='proposta'?'proposta':'aprovado'}</span></h5>
+      <small>${x.obj}</small>
+      <div style="display:flex;align-items:center;gap:8px;margin-top:8px;font-size:12px;color:var(--mut)"><button class="sw ${x.vis?'on':''}" data-pv="${x.id}"></button>mostrar no calendário · ${x.acoes.filter(a=>a.on).length} ações</div></div>`).join('');
+    // capacidade PF (generica): folga + economias dos planos ativos x compromissos de guardar
+    const act=state.plans.filter(x=>x.vis&&x.ent==='pf');
+    let eco=0,comp=0;act.forEach(x=>{const mm={};x.acoes.forEach(a=>{if(!a.on)return;if(a.ec)mm[a.m]=(mm[a.m]||0)+(a.fim?a.ec:a.ec);if(a.t==='guardar')comp+=a.v/4});});
+    act.forEach(x=>{const byM=[0,0,0,0];x.acoes.forEach(a=>{if(a.on&&a.ec&&a.t==='gastar')byM[a.m]+=a.ec});eco+=byM.reduce((p,c)=>p+c,0)/4;});
+    act.forEach(x=>x.acoes.forEach(a=>{if(a.on&&a.t==='economizar')eco+=a.v*0.75}));
+    const cap=1150+eco,pct=Math.min(comp/cap*100,130),over=comp>cap;
+    let body='';
+    if(pl){
+      const groups=[0,1,2,3].map(m=>{
+        const ac=pl.acoes.map((a,i)=>({a,i})).filter(o=>o.a.m===m).sort((x,y)=>x.a.d-y.a.d);
+        if(!ac.length)return '';
+        return `<tr><td colspan="5" style="background:#f8fafc;font-weight:700;color:var(--mut)">${MES[m]} 2027</td></tr>`+ac.map(o=>`<tr style="${o.a.on?'':'opacity:.4'}"><td><b>${o.a.d}/${String(m+1).padStart(2,'0')}</b>${o.a.fim?'<br><span class="mono">até '+o.a.fim[1]+'</span>':''}</td><td><span class="tipo ${o.a.t}">${TIPOS[o.a.t][0]} ${TIPOS[o.a.t][1]}</span></td><td>${o.a.n}<br><span style="font-size:11px;color:var(--mut)">${o.a.why}</span></td><td style="white-space:nowrap;font-weight:700">${o.a.v!=null?fmt(o.a.v):'—'}</td><td><input type="checkbox" data-ac="${pl.id}:${o.i}" ${o.a.on?'checked':''}></td></tr>`).join('')}).join('');
+      const sum=t=>pl.acoes.filter(a=>a.on&&a.t===t&&a.v!=null).reduce((p,a)=>p+a.v,0);
+      body=`<div class="panel"><h4>🎯 ${pl.nome} <span class="tag ${pl.st==='proposta'?'est':'ok'}">${pl.st==='proposta'?'proposta da IA':'aprovado'}</span></h4>
+        <p style="margin:0 0 8px;font-size:14px"><b>Objetivo:</b> ${pl.obj}</p>
+        <div class="res"><div>Para guardar<b>${fmt(sum('guardar'))}</b>no horizonte</div><div>Compras previstas<b>${fmt(sum('comprar'))}</b>${pl.acoes.filter(a=>a.on&&a.t==='comprar').length} item(ns)</div><div>Economia esperada<b class="up">${fmt(pl.acoes.filter(a=>a.on&&a.ec).reduce((p,a)=>p+a.ec,0))}</b>vs. seu padrão</div></div>
+        <table><tr><th>Data</th><th>Tipo</th><th>O que fazer e por quê</th><th>Valor</th><th>Incluir</th></tr>${groups}</table>
+        <div style="display:flex;gap:8px;margin-top:12px;flex-wrap:wrap"><button class="btn ok" data-pap="${pl.id}">${pl.st==='proposta'?'Aprovar plano':'Plano aprovado ✓'}</button><button class="btn" data-pask="1">Pedir ajuste à IA</button></div>
+        <div class="detail" id="plmsg" style="margin-top:12px;min-height:44px">Cada linha com data aparece no <b>Calendário</b>: o que guardar, comprar, economizar ou o teto de gasto. Desmarque uma ação para tirá-la do plano.</div></div>`;
+    }
+    return head('Planos · qualquer objetivo, com datas no calendário')+`
+    <div class="two"><div>
+      ${cards}
+      <div class="pnew"><b>➕ Novo plano — qualquer objetivo</b><br>Peça à sua IA em linguagem livre. Ela devolve uma proposta com ações datadas. Tipos de ação: ${Object.keys(TIPOS).map(k=>`<span class="tipo ${k}">${TIPOS[k][0]} ${TIPOS[k][1]}</span>`).join(' ')}<br><br>Exemplos: <i>“viagem em julho”</i>, <i>“pagar o IPVA sem usar o cartão”</i>, <i>“sobrar 15% do salário”</i>, <i>“reformar a cozinha”</i>, <i>“formar caixa de 3 meses no CNPJ”</i>.</div>
+    </div><div>
+      <div class="panel"><h4>🛡️ Guardião: os planos cabem no seu orçamento? <span class="tag ${over?'out':'ok'}">${over?'estourou':'cabe'}</span></h4>
+        <div style="font-size:13px;color:var(--mut)">Folga habitual R$ 1.150 + economia dos planos ativos ${fmt(eco)} = capacidade <b style="color:var(--ink)">${fmt(cap)}</b>/mês (PF)</div>
+        <div class="cap"><i style="width:${pct}%;background:${over?'#dc2626':'#0f766e'}"></i></div>
+        <div style="font-size:13px">Compromissos de guardar: <b>${fmt(comp)}</b>/mês ${over?`<span class="down">— ${fmt(comp-cap)} acima da capacidade</span>`:`<span class="up">— sobram ${fmt(cap-comp)}</span>`}</div>
+        <p style="font-size:12px;color:var(--mut);margin:8px 0 0">Experimente: desligue a chave do plano “Reduzir gastos variáveis” (ou desmarque suas ações) e veja o aviso de que os planos deixam de caber. Premissas: renda estável; valores de 2027 são estimativa.</p></div>
+      </div></div>${body}`}
+
+  function seriesChart(a,b,la,lb){
+    const W=640,H=210,pad=34,n=a.length;const all=a.concat(b);const mx=Math.max(...all),mn=Math.min(...all,0);
+    const X=i=>pad+i*(W-2*pad)/(n-1),Y=v=>pad/2+(mx-v)*(H-pad*1.4)/(mx-mn||1);
+    const pl=(arr,c,dash)=>`<polyline points="${arr.map((v,i)=>X(i).toFixed(1)+','+Y(v).toFixed(1)).join(' ')}" fill="none" stroke="${c}" stroke-width="2.2" ${dash?'stroke-dasharray="5 4"':''}/>`;
+    const marks=[0,31,59,90].map((i,k)=>`<text x="${X(i)}" y="${H-6}" font-size="10" fill="#64748b">${['jan','fev','mar','abr'][k]}</text>`).join('');
+    return `<svg viewBox="0 0 ${W} ${H}" style="width:100%;height:auto"><rect x="${pad}" y="${Y(0)}" width="${W-2*pad}" height="${Math.max(Y(mn)-Y(0),0)}" fill="#fee2e2" opacity=".7"/><line x1="${pad}" x2="${W-pad}" y1="${Y(0)}" y2="${Y(0)}" stroke="#dc2626" stroke-dasharray="3 3"/><text x="${W-pad}" y="${Y(0)-4}" font-size="10" fill="#b91c1c" text-anchor="end">saldo zero</text>${pl(a,'#94a3b8',true)}${pl(b,'#0f766e')}${marks}</svg><div class="legend"><span><i style="background:#94a3b8"></i>${la}</span><span><i style="background:#0f766e"></i>${lb}</span></div>`}
+  const SC={
+    A:['Perder a fatura do cliente por 2 meses (fev e mar)',{semFatura:[1,2]}],
+    B:['Imprevisto de R$ 3.000 em 20/02',{extra:[{ent:'pf',m:1,d:20,v:-3000}]}],
+    C:['Comprar o notebook à vista hoje (R$ 4.000 do caixa, 03/01)',{extra:[{ent:'pf',m:0,d:3,v:-4000}]}],
+    D:['Mover o vencimento do cartão para o dia 10',{cartaoDia:10}],
+    E:['Precatório entra em 10/04 (+ R$ 42.000, estimativa)',{extra:[{ent:'pf',m:3,d:10,v:42000}]}],
+    F:['O plano “Reduzir gastos variáveis” não gera economia nenhuma',{semTeto:true}]};
+  function ewhat(){
+    const k=state.sc;const b0=bal(),b1=bal(SC[k][1]);
+    const f0=flat(b0,state.ent),f1=flat(b1,state.ent);
+    const idx=f=>{const mn=Math.min(...f);const i=f.indexOf(mn);let m=0,d=i+1;while(d>ndiasF(m)){d-=ndiasF(m);m++}return [mn,dm(m,d)]};
+    const red=f=>f.filter(v=>v<0).length;
+    const tot=(r)=>{const e=state.ent;const g=en=>r[en][3][29];return e==='pf'?g('pf'):e==='pj'?g('pj'):g('pf')+g('pj')};
+    const [mn0,d0]=idx(f0),[mn1,d1]=idx(f1);
+    const delta=red(f1)-red(f0);
+    const list=Object.keys(SC).map(x=>`<div class="sc ${x===k?'on':''}" data-sc="${x}"><b>${x}</b><span>${SC[x][0]}</span></div>`).join('');
+    return head('E se? · teste decisões e imprevistos sem risco')+`<div>
+      <div class="panel"><h4>🧪 Escolha um cenário</h4><div style="display:grid;grid-template-columns:1fr 1fr;gap:0 10px">${list}</div>
+        <p style="font-size:12px;color:var(--mut);margin:8px 0 0">No uso real, você descreve o cenário à sua IA e ela chama o <span class="mono">simulador</span> do sistema; o resultado volta como proposta. Cenários não alteram seus dados.</p></div>
+      <div><div class="panel"><h4>📊 Resultado <span class="tag est">estimativa</span></h4>
+        <div class="res"><div>Menor saldo (pior caixa PF/CNPJ)<b class="${mn1<0?'down':''}">${fmt(Math.round(mn1))}</b>em ${d1} · antes: ${fmt(Math.round(mn0))}</div><div>Dias no vermelho<b class="${delta>0?'down':delta<0?'up':''}">${red(f1)}</b>antes: ${red(f0)}</div><div>Saldo em 30/04<b>${fmt(Math.round(tot(b1)))}</b>antes: ${fmt(Math.round(tot(b0)))}</div></div>
+        ${seriesChart(f0,f1,'situação atual','com o cenário')}
+        <div class="alert ${delta>0?'r':delta<0?'g':'y'}"><span>${delta>0?'⚠️':delta<0?'✓':'ℹ️'}</span><span>${delta>0?'O cenário <b>piora</b> o caixa: o guardião sugere pausar uma reserva do plano ou adiar a compra.':delta<0?'O cenário <b>melhora</b> o caixa: elimina dias no vermelho.':'O cenário não muda os dias no vermelho; veja o saldo final.'}</span></div></div></div></div>`}
+
+  function carga(){
+    const ok=state.carga.filter(c=>c.st==='aprovada').length,tot=state.carga.length;
+    const step=ok===tot?5:ok>0?4:3;
+    const stp=['1 Escolher contas','2 Importar','3 Conferir saldo','4 Aprovar lote','5 Concluir'].map((t,i)=>`<span class="${i+1<=step?'on':''}">${t}</span>`).join('');
+    const stag={conferida:'ok',aprovada:'ok',divergente:'out','em revisão':'est',pendente:'off',desfeita:'off'};
+    const rows=state.carga.map((c,i)=>`<tr><td><b>${c.n}</b><br><span class="mono">${c.tp} · ${c.per}</span></td><td>${c.lin}<br><span class="mono">${c.dup} duplicadas</span></td><td>${c.diff?'<span class="down">diferença '+fmt(c.diff)+'</span>':c.st==='pendente'?'—':'<span class="up">saldo confere ✓</span>'}</td><td><span class="tag ${stag[c.st]}">${c.st}</span></td><td style="white-space:nowrap">${
+      c.st==='divergente'?`<button class="btn" data-cg="loc:${i}">Pedir à IA localizar</button>`:
+      c.st==='conferida'?`<button class="btn ok" data-cg="apr:${i}">Aprovar lote</button>`:
+      c.st==='em revisão'?`<button class="btn" data-cg="rev:${i}">Conferir saldo</button>`:
+      c.st==='aprovada'?`<button class="btn no" data-cg="des:${i}">Desfazer lote</button>`:
+      c.st==='desfeita'?`<button class="btn" data-cg="rei:${i}">Reimportar</button>`:`<button class="btn" data-cg="imp:${i}">Importar</button>`}</td></tr>`).join('');
+    return head('1ª carga guiada · conta por conta')+`
+    <div class="steps">${stp}</div>
+    <div class="panel"><h4>📥 Contas a importar <span class="tag est">${ok}/${tot} aprovadas</span></h4>
+      <table><tr><th>Conta</th><th>Linhas</th><th>Conferência</th><th>Situação</th><th>Ação</th></tr>${rows}</table>
+      <div class="detail" id="cgmsg" style="margin-top:12px;min-height:44px">Regra: nenhum lote é aprovado sem <b>saldo inicial + movimentos = saldo final</b>. Cada lote guarda um <b>backup</b> antes de gravar; “Desfazer lote” restaura o estado anterior.</div></div>
+    <div class="two"><div class="panel"><h4>🧭 Como a carga acontece</h4><div class="list">
+      <div class="it"><div class="n">OFX / CSV<small>o sistema lê sozinho (pasta monitorada) e deduplica por hash</small></div><div class="v"><span class="tag ok">automático</span></div></div>
+      <div class="it"><div class="n">PDF e extratos bagunçados<small>a sua IA lê via MCP e propõe as linhas; você confere</small></div><div class="v"><span class="tag est">IA</span></div></div>
+      <div class="it"><div class="n">CNIS e extrato do FGTS<small>PDFs oficiais, tratados como documentos</small></div><div class="v"><span class="tag est">IA</span></div></div></div></div>
+    <div class="panel"><h4>🛟 Segurança da carga</h4>
+      <div class="alert g"><span>✓</span><span>Backup automático antes de cada lote</span></div>
+      <div class="alert g"><span>✓</span><span>Reimportar o mesmo arquivo não duplica (hash por linha)</span></div>
+      <div class="alert y"><span>⚠️</span><span>Diferença de saldo bloqueia a aprovação até ser explicada</span></div></div></div>`}
+
+  function contador(){
+    const chk=[['Receitas por cliente e notas emitidas',1],['Extratos PJ conciliados do mês',1],['Despesas categorizadas (PJ)',1],['Retenções e impostos pagos (DAS, FGTS, INSS)',1],['Pró-labore e INSS do sócio',0],['Distribuição de lucros do mês (retenção acima de R$ 50 mil)',1]];
+    const ir=[['Saúde (consultas, exames)',4820,'3 recibos faltando'],['Educação',3100,'ok'],['Previdência privada (PGBL)',2400,'ok'],['Doações incentivadas',0,'—']];
+    return head('Contador e IR · tudo pronto, sem caçar papel')+`<div class="two"><div>
+      <div class="panel"><h4>🏢 Fechamento do CNPJ · dezembro/2026</h4>
+        ${chk.map(c=>`<div class="alert ${c[1]?'g':'y'}"><span>${c[1]?'✓':'⚠️'}</span><span>${c[0]}${c[1]?'':' — <b>pendente</b>: falta informar o valor do mês'}</span></div>`).join('')}
+        <button class="btn ok" data-pk="1">${state.pacote?'Pacote gerado ✓':'Gerar pacote para o contador'}</button>
+        ${state.pacote?`<div class="detail" style="margin-top:12px"><b>Gerado na sua pasta local (cifrada):</b><br><code>fechamento-cnpj-2026-12/resumo.pdf</code> · <code>lancamentos.csv</code> · <code>notas-emitidas.csv</code> · <code>retencoes.csv</code> · <code>extratos-conciliados.pdf</code><br>O arquivo só sai do PC quando <b>você</b> enviar. Pendência de pró-labore listada no resumo.</div>`:'<p style="font-size:12px;color:var(--mut);margin:10px 0 0">Gera resumo em PDF e planilhas (CSV) com tudo que o contador costuma pedir. Fica na sua máquina.</p>'}</div></div>
+      <div><div class="panel"><h4>👤 IRPF 2027 (ano-base 2026) <span class="tag est">estimativa</span></h4>
+        <table><tr><th>Despesa dedutível</th><th>Total no ano</th><th>Situação</th></tr>${ir.map(x=>`<tr><td>${x[0]}</td><td>${fmt(x[1])}</td><td>${x[2]==='ok'?'<span class="tag ok">completo</span>':x[2]==='—'?'<span class="tag off">nenhum</span>':'<span class="tag est">'+x[2]+'</span>'}</td></tr>`).join('')}</table>
+        <div class="alert y" style="margin-top:12px"><span>📅</span><span>O calendário do IRPF 2027 ainda não foi publicado; o sistema usa o padrão dos anos anteriores como <b>estimativa</b> e avisa quando houver data oficial.</span></div>
+        <div class="alert g"><span>✓</span><span>Rendimentos do ano reunidos: salário, pró-labore e lucros isentos, com a retenção da Lei 15.270 já considerada.</span></div></div>
+        <div class="panel"><h4>🗂️ Como funciona</h4><p style="font-size:13px;color:var(--mut);margin:0">Ao longo do ano a IA marca despesas dedutíveis e cobra comprovantes que faltam. Em março, o sistema monta o resumo; <b>você e o contador conferem e transmitem</b> — o sistema não declara nada sozinho.</p></div></div></div>`}
+
+  function previsao(){
+    const rows=[['base','Baseline — média móvel 3/6/12','1,00',100,'#94a3b8','baseline'],['ets','ETS / Theta','0,82',82,'#2563eb','L1'],['comb','Combinação simples (L2)','0,76',76,'#0f766e','L2'],['rf','Random forest','—',0,'#cbd5e1','L4'],['svr','SVR','—',0,'#cbd5e1','L4'],['knn','k-NN','—',0,'#cbd5e1','L4']];
+    const tr=rows.map(r=>{const lock=['rf','svr','knn'].includes(r[0]);return `<tr><td><b>${r[1]}</b><br><span class="mono">${r[5]}</span></td><td>${r[2]}</td><td><div class="bar-bg"><div class="bar-fg" style="width:${r[3]}%;background:${r[4]}"></div></div></td><td>${lock?'<span class="tag off">bloqueado</span>':'<span class="tag ok">passou</span>'}</td><td><button class="sw ${state.flags[r[0]]?'on':''} ${lock?'lock':''}" data-fl="${r[0]}" ${lock?'title="Só liga depois de vencer o L2 por mais de 10% no backtest"':''}></button></td></tr>`}).join('');
+    return head('Previsão · modelos e backtest')+`
+    <div class="panel"><h4>🧪 Placar do backtest (janela deslizante · receita do CNPJ)</h4>
+      <table><tr><th>Modelo</th><th>MASE (menor é melhor)</th><th>Erro relativo</th><th>Porta do baseline</th><th>Flag</th></tr>${tr}</table>
+      <div class="alert y" style="margin-top:12px"><span>🔒</span><span>Regra: nenhum modelo é habilitado se não bater o baseline. ML (L4) fica desligado até superar a combinação em &gt;10% fora da amostra. Cobertura do intervalo medida: <b>78%</b> (nominal 80%).</span></div>
+    </div>
+    <div class="two"><div class="panel"><h4>📈 Saldo (faixa) <span class="tag est">estimativa</span></h4>${chart()}</div>
+    <div class="panel"><h4>⚖️ Precatório/RPV — 3 cenários</h4>
+      <div class="alert g"><span>🟢</span><span><b>Otimista:</b> 1ª quinzena de abril de 2027</span></div>
+      <div class="alert y"><span>🟡</span><span><b>Base:</b> até 31/12/2027 (limite do exercício)</span></div>
+      <div class="alert r"><span>🔴</span><span><b>Pessimista:</b> atraso de N meses e correção incerta</span></div>
+      <p style="font-size:12px;color:var(--mut)">Corte em 1º/fev (EC 136/2025) · correção IPCA + 2% a.a. limitada pela Selic · líquido = valor − IR na fonte − honorários. Cronograma CJF 2027 ainda não publicado.</p></div></div>`}
+
+  function propostas(){
+    const pend=state.props.filter(p=>p.st==='p').length; $('#nprop').textContent=pend;
+    const lst=state.props.map(p=>`<div class="prop ${p.st!=='p'?'done':''}"><div class="t">${p.t}<small>${p.s}</small></div>${p.st==='p'?`<button class="btn ok" data-ap="${p.id}">Aprovar</button><button class="btn no" data-rj="${p.id}">Rejeitar</button>`:`<span class="tag ${p.st==='a'?'ok':'out'}">${p.st==='a'?'aprovada':'rejeitada'}</span>`}</div>`).join('');
+    return head('Propostas da IA · nada vale sem sua aprovação')+`
+    <div class="panel"><h4>📥 Fila de aprovação <span class="tag est">${pend} pendente(s)</span></h4>${lst}</div>
+    <div class="panel"><h4>🧾 Prévia da importação</h4>
+      <table><tr><th>Data</th><th>Descrição</th><th>Valor</th><th>Situação</th></tr>
+      <tr><td>05/11</td><td>Salário (ref. outubro)</td><td class="up">${fmt(8500)}</td><td><span class="tag ok">nova</span></td></tr>
+      <tr><td>10/11</td><td>Parcela financiamento</td><td class="down">${fmt(-1890)}</td><td><span class="tag ok">nova</span></td></tr>
+      <tr><td>10/11</td><td>Parcela financiamento</td><td class="down">${fmt(-1890)}</td><td><span class="tag off">duplicada (hash igual)</span></td></tr>
+      <tr><td>12/11</td><td>Posto X</td><td class="down">${fmt(-248.9)}</td><td><span class="tag est">categoria sugerida</span></td></tr></table>
+      <p class="mono" style="margin-top:8px">token de confirmação: válido por 10 min · expira se o estado mudar · conferência: saldo inicial + movimentos = saldo final ✓</p></div>`}
+
+  function regras(){
+    return head('Regras e leis · cada regra com fonte e vigência')+`
+    <div class="panel"><h4>⚖️ DAS — Simples / MEI <span class="tag ok">conferida por você</span> <span class="tag est">aguarda contador</span></h4>
+      <div class="grid" style="grid-template-columns:repeat(3,1fr);gap:10px;font-size:13px">
+        <div><small style="color:var(--mut)">Vencimento</small><br><b>dia 20 do mês seguinte</b></div>
+        <div><small style="color:var(--mut)">Sem expediente bancário</small><br><b>→ próximo dia útil</b></div>
+        <div><small style="color:var(--mut)">Vigência</small><br><b>01/01/2019 → vigente</b> <span class="mono">v3</span></div></div>
+      <div class="cite"><b>Citação</b> · Manual PGMEI / Res. CGSN 140/2018<br><span class="mono">capturado em 28/12/2026 · hash 9f3a…c21e · URN LexML urn:lex:br:federal:resolucao.cgsn:2018;140</span></div>
+      <p style="font-size:12px;color:var(--mut);margin:6px 0 0">Se o texto da lei mudar (hash diferente), o sistema só abre um <b>alerta de revisão</b> — nunca altera a regra sozinho.</p></div>
+    <div class="panel"><h4>Outras regras (resumo)</h4>
+      <table><tr><th>Regra</th><th>Ajuste</th><th>Status</th><th>Vigência</th></tr>
+      <tr><td>FGTS Digital · dia 20</td><td>dia útil anterior</td><td><span class="tag ok">conferida</span></td><td>vigente</td></tr>
+      <tr><td>INSS contribuinte individual · dia 15</td><td>próximo dia útil</td><td><span class="tag ok">conferida</span></td><td>vigente</td></tr>
+      <tr><td>IRRF com redução (Lei 15.270)</td><td>tabela por vigência</td><td><span class="tag ok">conferida</span></td><td>desde 01/01/2026</td></tr>
+      <tr><td>Teto do INSS 2027</td><td>—</td><td><span class="tag est">estimativa</span></td><td>não publicado</td></tr>
+      <tr><td>CBS / IBS</td><td>módulo desligado</td><td><span class="tag off">desligada</span></td><td>2027+</td></tr></table></div>`}
+
+  function render(){
+    const v={painel,calendario,planos,ewhat,previsao,propostas,carga,contador,regras}[state.tab]();
+    $('#mainview').innerHTML=v;
+    document.querySelectorAll('.side button').forEach(b=>b.classList.toggle('on',b.dataset.tab===state.tab));
+    bind();
+  }
+  function bind(){
+    document.querySelectorAll('#entseg button').forEach(b=>b.onclick=()=>{state.ent=b.dataset.e;state.sel=null;render()});
+    document.querySelectorAll('#censeg button').forEach(b=>b.onclick=()=>{state.cen=b.dataset.c;render()});
+    document.querySelectorAll('#mseg button').forEach(b=>b.onclick=()=>{state.m=+b.dataset.m;state.sel=null;render()});
+    document.querySelectorAll('.ev[data-ev]').forEach(x=>x.onclick=ev=>{ev.stopPropagation();state.sel=+x.dataset.ev;state.selP=null;state.selDay=null;render()});
+    document.querySelectorAll('.cal .c[data-day]').forEach(x=>x.onclick=()=>{state.selDay=x.dataset.day;state.sel=null;state.selP=null;render()});
+    document.querySelectorAll('.ev[data-pe]').forEach(x=>x.onclick=ev=>{ev.stopPropagation();state.selP=x.dataset.pe;state.sel=null;state.selDay=null;render()});
+    document.querySelectorAll('[data-sp]').forEach(x=>x.onclick=e=>{if(e.target.closest('[data-pv]'))return;state.selPlan=+x.dataset.sp;render()});
+    document.querySelectorAll('[data-pv]').forEach(x=>x.onclick=e=>{e.stopPropagation();const pl=state.plans.find(p=>p.id==x.dataset.pv);pl.vis=!pl.vis;render()});
+    document.querySelectorAll('[data-ac]').forEach(x=>x.onchange=()=>{const [pid,ix]=x.dataset.ac.split(':');state.plans.find(p=>p.id==pid).acoes[+ix].on=x.checked;render()});
+    document.querySelectorAll('[data-pap]').forEach(x=>x.onclick=()=>{const pl=state.plans.find(p=>p.id==x.dataset.pap);pl.st='aprovado';state.props.forEach(q=>{if(q.id===4)q.st='a'});render();$('#plmsg').innerHTML='✅ <b>Plano aprovado</b> (simulação): as ações agora aparecem sólidas no calendário.'});
+    document.querySelectorAll('[data-sc]').forEach(x=>x.onclick=()=>{state.sc=x.dataset.sc;render()});
+    document.querySelectorAll('[data-pk]').forEach(x=>x.onclick=()=>{state.pacote=true;render()});
+    document.querySelectorAll('[data-cg]').forEach(x=>x.onclick=()=>{const [a,i]=x.dataset.cg.split(':');const c=state.carga[+i];let msg='';
+      if(a==='loc'){c.diff=0;c.st='conferida';msg='🤖 A IA achou 1 lançamento de R$ 12,40 (tarifa) que estava só no PDF da fatura. Proposta registrada; saldo agora confere.'}
+      if(a==='apr'){c.st='aprovada';msg='✅ Lote aprovado: backup criado antes de gravar; linhas entraram no banco.'}
+      if(a==='rev'){c.st='conferida';msg='✓ Saldo inicial + movimentos = saldo final. Pronto para aprovar.'}
+      if(a==='des'){c.st='desfeita';msg='↩️ Lote desfeito: o banco voltou ao backup anterior. Nada foi perdido.'}
+      if(a==='rei'||a==='imp'){c.st='em revisão';msg='📥 Arquivo lido; falta conferir o saldo.'}
+      render();const mm=$('#cgmsg');if(mm)mm.innerHTML=msg});
+    document.querySelectorAll('[data-pask]').forEach(x=>x.onclick=()=>{$('#plmsg').innerHTML='💬 Pedido de ajuste enviado à sua IA (no uso real, ela devolve a proposta revisada aqui).'});
+    document.querySelectorAll('[data-fl]').forEach(x=>x.onclick=()=>{if(x.classList.contains('lock'))return;state.flags[x.dataset.fl]=!state.flags[x.dataset.fl];render()});
+    document.querySelectorAll('[data-ap]').forEach(x=>x.onclick=()=>{state.props.find(p=>p.id==x.dataset.ap).st='a';render()});
+    document.querySelectorAll('[data-rj]').forEach(x=>x.onclick=()=>{state.props.find(p=>p.id==x.dataset.rj).st='r';render()});
+  }
+  document.querySelectorAll('.side button').forEach(b=>b.onclick=()=>{state.tab=b.dataset.tab;state.sel=null;render()});
+  render();
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,18 @@
+# Dados e segredos nunca entram em repositório
+dados/
+*.db
+*.db-wal
+*.db-shm
+*.sqlite
+backups/
+entrada/
+.env
+.env.*
+**/__pycache__/
+.venv/
+node_modules/
+dist/
+
+# Briefings internos de trabalho (não fazem parte do projeto publicado)
+PROJETO.md
+pesquisa/00-contexto-comum.md
